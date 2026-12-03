@@ -1,0 +1,37 @@
+# 截图索引
+
+## 界面正式截图（README、宣传页使用，1440px 宽）
+
+- `home.png`：首页，导入材料 + 四个入口
+- `topics.png`：选题页，知识点按分类分组，可拖拽
+- `quiz-correct.png`：答对反馈，正确答案 + 解析
+- `quiz-wrong.png`：答错反馈，已记入错题库
+- `wrongbook-grouped.png`：错题本按知识点分区，含「重做本题 / 重做本分类」
+- `redo.png`：错题定点重做（单题 / 整类）
+- `archive.png`：归档小结（练习报告）
+
+## 测试证据图（test/）
+
+| 文件 | 内容 |
+| --- | --- |
+| `before-parse-fail.png` | T01 改进前：PPT 解析失败 |
+| `after-parse-pdf.png` | T01 改进后：转 PDF 正常进入选题 |
+| `before-formula.png` | T02：公式显示为 `$...$`（未修复） |
+| `before-sort.png` | T03：知识点乱序 |
+| `duplicate-check.png` / `duplicate-remain.png` | T04：重复检测与残留 |
+| `wrongbook-remove.png` | T05：移除错题的二次确认 |
+| `wrongbook-review.png` / `wrongbook-mastered.png` | T06：仍答错留库 / 答对标记掌握 |
+| `parsing.png` / `generating.png` | T07：解析中 / 生成题目中 |
+| `batch-delete.png` / `delete-kp-confirm.png` | T08：批量删除入口 / 实际弹单条确认 |
+| `quiz-choice.png` | 答题页：单选题 + 选项 |
+| `quiz-wrong-feedback.png` | 答错：已记入错题库 + 解析 |
+| `wrongbook.png` | 错题本列表（旧版） |
+| `multi-topic.png` | 同时勾选多个知识点 |
+
+T09（拖拽排序）、T10（分类重命名）、T12（16MB 上传）没有单独截图，用 `topics.png` 与界面说明佐证。
+
+## 要求
+
+- 英文小写 + 连字符，路径区分大小写。
+- F11 全屏截图，不要书签栏、地址栏、任务栏。
+- 对比图保持同一页面、同一位置，改完直接同名覆盖。
