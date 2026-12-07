@@ -1,503 +1,1318 @@
-<!doctype html>
-<!--
-  知识点复习助手 · 产品宣传页（单文件，无外部依赖，直接双击可开）
-
-  —— 跳转说明 ——
-  所有「开始复习」按钮都指向线上应用：https://x33c3778ss.coze.site
-  若宣传页与应用同域部署，可改成相对路径（href="/" 或 href="./index.html"）
-  不要用 iframe 嵌入 Coze 应用，平台通常会拒绝，用新标签跳转
-
-  —— 素材替换 ——
-  assets/home.png          首页
-  assets/topics.png        知识点与题型选择
-  assets/quiz-correct.png  答对反馈
-  assets/quiz-wrong.png    答错入库
--->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>知识点复习助手 · 上传材料，自动分类出题，练完有报告</title>
-<meta name="description" content="上传课堂 PPT、PDF、Word 或粘贴笔记，自动分类归档、拆解知识点并生成单选、填空、判断三种题型；答完即判，错题分区归档，每轮复习生成练习报告。">
-<meta property="og:type" content="website">
-<meta property="og:title" content="知识点复习助手 · 上传材料，自动出题，刷到掌握">
-<meta property="og:description" content="上传课堂材料，自动拆知识点、出三种题型，错题自动归档再练。">
-<meta property="og:image" content="assets/home.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
-<style>
-  :root{
-    --ink:#33455c;
-    --ink-2:#4d6280;
-    --muted:#71849b;
-    --line:#dde8f4;
-    --line-soft:#e8f0f9;
-    --blue:#7d9cbd;
-    --blue-d:#6486aa;
-    --blue-ink:#4d6f95;
-    --sage:#7fa88b;
-    --rose:#c18484;
-    --paper:#f3f8fd;
-    --radius:18px;
-    --shadow:0 18px 40px -26px rgba(74,103,140,.45);
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:84px}
-  body{
-    margin:0;
-    color:var(--ink);
-    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    line-height:1.75;
-    background:
-      radial-gradient(1100px 620px at 8% -8%, #e7f0fb 0%, rgba(231,240,251,0) 62%),
-      radial-gradient(900px 520px at 96% 6%, #edf7f1 0%, rgba(237,247,241,0) 58%),
-      radial-gradient(900px 700px at 50% 110%, #eaf2fc 0%, rgba(234,242,252,0) 60%),
-      var(--paper);
-    -webkit-font-smoothing:antialiased;
-  }
-  body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    background-image:radial-gradient(#c3d5e9 1px, transparent 1px);
-    background-size:22px 22px;opacity:.45;
-  }
-  main,header,footer{position:relative;z-index:1}
-  a{color:inherit}
-  img{max-width:100%}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFF7E6" />
+  <meta name="description" content="知识点复习助手：把讲义变试题，把看过变会做。上传 PPT、PDF、Word、TXT 或粘贴笔记，自动拆知识点、生成练习、收录错题并归档报告。" />
+  <title>知识点复习助手｜把讲义变试题，把看过变会做</title>
+  <style>
+    :root {
+      --cream: #FFF7E6;
+      --cream-2: #FFEDCF;
+      --mint: #DFF6E8;
+      --mint-2: #B9EBD3;
+      --sky: #8ED8F8;
+      --sky-2: #62C4F1;
+      --coral: #FF7A9C;
+      --coral-2: #FF5F86;
+      --orange: #FF9F5A;
+      --yellow: #FFE27A;
+      --ink: #3A2E4A;
+      --ink-soft: #6B6177;
+      --white: #FFFDF9;
+      --line: rgba(58, 46, 74, 0.12);
+      --radius-xl: 40px;
+      --radius-lg: 30px;
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      --round: "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
 
-  /* 顶部导航 */
-  .top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(247,251,255,.78);border-bottom:1px solid rgba(221,232,244,.9)}
-  .top .wrap{display:flex;align-items:center;gap:14px;height:62px}
-  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;letter-spacing:.01em;font-size:15.5px}
-  .brand-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:#fff;border:1px solid var(--line-soft);box-shadow:0 4px 10px -6px rgba(74,103,140,.5)}
-  .top-nav{display:flex;gap:20px;margin-left:auto;font-size:13.5px;color:var(--muted)}
-  .top-nav a{text-decoration:none;transition:color .2s}
-  .top-nav a:hover{color:var(--blue-ink)}
-  @media (max-width:820px){.top-nav{display:none}}
+    * { box-sizing: border-box; }
 
-  /* 按钮 */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:12px;font-size:14.5px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}
-  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 12px 24px -14px rgba(77,111,149,.9)}
-  .btn-primary:hover{background:var(--blue-d);transform:translateY(-1px)}
-  .btn-ghost{background:rgba(255,255,255,.75);border-color:var(--line);color:var(--blue-ink)}
-  .btn-ghost:hover{background:#fff;border-color:#c7d8ea}
-  .btn-sm{padding:8px 16px;font-size:13.5px;border-radius:10px}
-  a:focus-visible,button:focus-visible{outline:3px solid #bcd3ea;outline-offset:3px}
+    html { scroll-behavior: smooth; }
 
-  /* Hero */
-  .hero{padding:64px 0 30px;text-align:center}
-  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--blue-ink);background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:999px;padding:5px 13px}
-  h1{font-size:clamp(34px,5.2vw,54px);line-height:1.18;letter-spacing:.01em;margin:18px 0 14px;font-weight:800;color:#2f4159}
-  .tagline{font-size:clamp(14.5px,1.6vw,16.5px);color:var(--ink-2);margin:0 auto 10px;max-width:46em}
-  .tagline b{color:var(--blue-ink);font-weight:600}
-  .lead{font-size:15px;color:var(--muted);margin:0 auto 26px;max-width:36em}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:20px}
-  .meta{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:13px;color:var(--muted);padding:0;margin:0 0 36px;list-style:none}
-  .meta li{display:flex;align-items:center;gap:7px}
-  .meta li::before{content:"";width:5px;height:5px;border-radius:50%;background:#a8c3dc;flex:none}
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(255, 226, 122, 0.62), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(142, 216, 248, 0.45), transparent 26%),
+        radial-gradient(circle at 82% 88%, rgba(255, 154, 182, 0.3), transparent 28%),
+        linear-gradient(180deg, var(--cream) 0%, #F3FBF4 52%, #FFF3E5 100%);
+      overflow-x: hidden;
+    }
 
-  /* 浏览器窗口 */
-  .window{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:10px;box-shadow:0 30px 60px -34px rgba(63,90,124,.5),inset 0 1px 0 #fff}
-  .window-bar{display:flex;align-items:center;gap:7px;padding:3px 6px 11px}
-  .dot{width:9px;height:9px;border-radius:50%;background:#dbe6f2;flex:none}
-  .dot:nth-child(1){background:#e8c4c4}
-  .dot:nth-child(2){background:#e9dcbc}
-  .dot:nth-child(3){background:#c4dcc8}
-  .url{flex:1;text-align:center;font-size:11.5px;color:#8fa2b7;background:rgba(243,248,253,.9);border:1px solid var(--line-soft);border-radius:8px;padding:4px 10px;margin:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .window img{display:block;width:100%;border-radius:12px;border:1px solid var(--line-soft);background:#fff}
-  @media (max-width:560px){.url{display:none}}
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    svg { display: block; max-width: 100%; }
 
-  /* 数据条 */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:760px;margin:30px auto 0}
-  @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 10px 26px -22px rgba(74,103,140,.5)}
-  .stat b{display:block;font-size:21px;color:var(--blue-ink);line-height:1.3}
-  .stat span{font-size:12.5px;color:var(--muted)}
+    ::selection { background: var(--yellow); color: var(--ink); }
 
-  section{padding:62px 0}
-  .sec-head{text-align:center;max-width:680px;margin:0 auto 34px}
-  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:#8aa5c1}
-  h2{font-size:clamp(23px,3.1vw,32px);line-height:1.35;letter-spacing:.005em;margin:8px 0 10px;font-weight:750;color:#2f4159}
-  .sec-head p{margin:0;color:var(--muted);font-size:14.5px}
+    :focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
 
-  /* 卡片 */
-  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  @media (max-width:860px){.grid-3{grid-template-columns:1fr}}
-  .card{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.92);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
-  .card h3{margin:12px 0 6px;font-size:16px;font-weight:700;color:#33455c}
-  .card p{margin:0;color:var(--muted);font-size:13.8px;line-height:1.7}
+    .blob {
+      position: fixed;
+      z-index: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      opacity: 0.68;
+    }
 
-  .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#eff5fc;border:1px solid var(--line-soft);color:#6d90b4}
-  .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .blob-one { width: 260px; height: 260px; left: -90px; top: 24%; background: rgba(255, 159, 90, 0.28); animation: floaty 11s ease-in-out infinite; }
+    .blob-two { width: 320px; height: 320px; right: -120px; top: 46%; background: rgba(142, 216, 248, 0.3); animation: floaty 14s ease-in-out infinite reverse; }
+    .blob-three { width: 220px; height: 220px; left: 46%; bottom: -100px; background: rgba(255, 122, 156, 0.22); animation: floaty 12s ease-in-out infinite; }
 
-  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  @media (max-width:900px){.grid-6{grid-template-columns:repeat(2,1fr)}}
-  @media (max-width:600px){.grid-6{grid-template-columns:1fr}}
+    @keyframes floaty {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -24px, 0) scale(1.08); }
+    }
 
-  /* 界面展示 */
-  .shots{display:grid;gap:18px}
-  .shots-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  @media (max-width:760px){.shots-2{grid-template-columns:1fr}}
-  figure{margin:0}
-  figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:9px}
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 48px));
+      margin-inline: auto;
+    }
 
-  /* 流程 */
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  @media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
-  @media (max-width:520px){.steps{grid-template-columns:1fr}}
-  .step{background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:20px;box-shadow:0 12px 30px -26px rgba(74,103,140,.6)}
-  .step .n{width:28px;height:28px;border-radius:50%;background:#eaf2fb;border:1px solid #d6e5f6;color:var(--blue-ink);display:grid;place-items:center;font-size:13px;font-weight:700;margin-bottom:10px}
-  .step h3{margin:0 0 4px;font-size:14.5px}
-  .step p{margin:0;font-size:13px;color:var(--muted)}
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 253, 249, 0.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 2px dashed rgba(58, 46, 74, 0.1);
+    }
 
-  /* 错题闭环 */
-  .loop{background:linear-gradient(135deg,#eaf4ee,#eaf1fb);border:1px solid #dcebe2;border-radius:22px;padding:36px;display:grid;grid-template-columns:.9fr 1.1fr;gap:34px;align-items:center}
-  @media (max-width:820px){.loop{grid-template-columns:1fr;padding:26px;gap:22px}}
-  .loop h2{margin:6px 0 10px}
-  .loop p{margin:0;color:#5f7488;font-size:14px}
-  .loop-list{display:grid;gap:10px}
-  .loop-item{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);border-radius:13px;padding:13px 15px}
-  .loop-item .k{font-size:11.5px;font-weight:700;color:#6f9a7c;background:#e4f1e8;border-radius:6px;padding:2px 7px;flex:none;margin-top:3px}
-  .loop-item b{display:block;font-size:14px;color:#33455c;line-height:1.5}
-  .loop-item span{font-size:12.8px;color:#71849b}
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 
-  /* 场景 */
-  .tag{display:inline-block;font-size:11.5px;font-weight:700;color:#6d90b4;background:#eef4fb;border:1px solid #e2ecf7;padding:2px 9px;border-radius:999px}
-  .scene h3{margin:10px 0 5px;font-size:15px}
-  .scene p{margin:0;font-size:13.5px;color:var(--muted)}
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
 
-  /* 边界说明 */
-  .limits{background:rgba(255,255,255,.6);border:1px dashed #cddced;border-radius:18px;padding:26px 28px}
-  .limits h2{font-size:19px;margin:0 0 6px}
-  .limits > p{margin:0 0 16px;font-size:13.5px;color:var(--muted)}
-  .limit-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0;padding:0;list-style:none}
-  @media (max-width:820px){.limit-list{grid-template-columns:1fr}}
-  .limit-list li{background:rgba(255,255,255,.7);border:1px solid var(--line-soft);border-radius:12px;padding:14px 15px;font-size:13.2px;color:#5f7488}
-  .limit-list b{display:block;color:#33455c;font-size:13.6px;margin-bottom:3px}
+    .brand-mark { position: relative; width: 34px; height: 34px; flex: none; }
+    .brand-mark span { position: absolute; border-radius: 10px; border: 2px solid var(--ink); }
+    .brand-mark span:nth-child(1) { width: 22px; height: 22px; left: 0; top: 8px; background: var(--orange); transform: rotate(-9deg); }
+    .brand-mark span:nth-child(2) { width: 22px; height: 22px; right: 0; top: 2px; background: var(--sky); transform: rotate(8deg); }
+    .brand-mark span:nth-child(3) { width: 14px; height: 14px; right: 3px; bottom: 0; background: var(--coral); transform: rotate(-5deg); }
 
-  /* CTA */
-  .cta{background:linear-gradient(135deg,#e9f2fc,#f0f7f2);border:1px solid #dbe8f6;border-radius:22px;padding:40px 30px;text-align:center}
-  .cta h2{margin:0 0 8px}
-  .cta p{margin:0 0 22px;color:var(--muted);font-size:14.5px}
+    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+    .nav-links a { transition: color 0.2s ease, transform 0.2s ease; display: inline-block; }
+    .nav-links a:hover { color: var(--coral-2); transform: translateY(-2px); }
 
-  footer{border-top:1px solid rgba(221,232,244,.9);padding:28px 0 46px;color:var(--muted);font-size:12.8px;margin-top:20px}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center}
-  .foot-links{display:flex;flex-wrap:wrap;gap:16px}
-  .foot-links a{text-decoration:none}
-  .foot-links a:hover{color:var(--blue-ink)}
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--round);
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform 0.42s var(--bounce), box-shadow 0.3s ease, background 0.2s ease;
+    }
 
-  .mobile-cta{display:none}
-  @media (max-width:560px){
-    body{padding-bottom:76px}
-    .mobile-cta{display:block;position:fixed;left:14px;right:14px;bottom:14px;z-index:50}
-    .mobile-cta .btn{width:100%;box-shadow:0 14px 30px -12px rgba(63,90,124,.6)}
-    .hero{padding:40px 0 20px}
-    section{padding:46px 0}
-  }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style>
+    .btn-candy {
+      min-height: 58px;
+      padding: 0 30px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 16px;
+      border: 3px solid var(--white);
+      background: linear-gradient(135deg, var(--coral-2), var(--orange));
+      box-shadow: 0 10px 0 #D85172, 0 20px 36px rgba(255, 95, 134, 0.3);
+    }
+
+    .btn-candy:hover { transform: translateY(-5px) scale(1.045); box-shadow: 0 15px 0 #D85172, 0 26px 46px rgba(255, 95, 134, 0.34); }
+    .btn-candy:active { transform: translateY(5px) scale(0.98); box-shadow: 0 4px 0 #D85172, 0 10px 22px rgba(255, 95, 134, 0.24); }
+
+    .btn-soft {
+      min-height: 56px;
+      padding: 0 26px;
+      border-radius: 999px;
+      color: var(--ink);
+      font-size: 15px;
+      background: var(--white);
+      border: 2px solid var(--sky-2);
+      box-shadow: 0 8px 0 rgba(98, 196, 241, 0.4);
+    }
+
+    .btn-soft:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 12px 0 rgba(98, 196, 241, 0.4); }
+    .btn-soft:active { transform: translateY(3px) scale(0.98); box-shadow: 0 4px 0 rgba(98, 196, 241, 0.4); }
+    .btn-small { min-height: 46px; padding: 0 22px; font-size: 14px; }
+
+    .hero { position: relative; padding: 110px 0 82px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5.8fr) minmax(0, 6.2fr);
+      gap: 50px;
+      align-items: center;
+    }
+
+    .sticker-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.3;
+      box-shadow: 0 6px 0 rgba(58, 46, 74, 0.9);
+      transition: transform 0.4s var(--bounce), box-shadow 0.3s ease;
+    }
+
+    .sticker:hover { transform: rotate(0deg) translateY(-4px) scale(1.05); box-shadow: 0 10px 0 rgba(58, 46, 74, 0.9); }
+    .sticker.coral { background: #FFE3EB; border-color: var(--coral-2); box-shadow: 0 6px 0 var(--coral-2); color: #B93A5C; transform: rotate(-2deg); }
+    .sticker.sky { background: #E1F5FF; border-color: var(--sky-2); box-shadow: 0 6px 0 var(--sky-2); color: #26749B; transform: rotate(1.5deg); }
+    .sticker.mint { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 6px 0 #58BE8A; color: #287A53; transform: rotate(-1deg); }
+    .sticker.yellow { background: #FFF1B8; border-color: #E8B92F; box-shadow: 0 6px 0 #E8B92F; color: #8A6412; transform: rotate(2deg); }
+
+    .pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1.5px solid rgba(58, 46, 74, 0.16);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+
+    .pill-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sky-2); }
+    h1, h2, h3, h4, p { margin-top: 0; }
+
+    h1 {
+      margin: 22px 0 20px;
+      font-size: clamp(44px, 5.2vw, 66px);
+      line-height: 1.08;
+      letter-spacing: -0.05em;
+      font-weight: 900;
+    }
+
+    .headline-line { white-space: nowrap; }
+
+    .marker { position: relative; color: var(--coral-2); white-space: nowrap; }
+    .marker::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 4px;
+      height: 16px;
+      background: rgba(255, 226, 122, 0.75);
+      border-radius: 999px;
+      z-index: -1;
+      transform: rotate(-1deg);
+    }
+
+    .hero-lead { max-width: 570px; color: var(--ink-soft); font-size: 18px; margin-bottom: 30px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .microcopy { font-size: 12px; font-weight: 650; color: rgba(58, 46, 74, 0.55); }
+    .hero-visual { position: relative; padding-top: 78px; }
+
+    .mascot {
+      position: absolute;
+      z-index: 5;
+      left: -6px;
+      top: -58px;
+      width: 196px;
+      animation: mascotFloat 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 20px 18px rgba(58, 46, 74, 0.18));
+    }
+
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    .mascot-bubble {
+      position: absolute;
+      z-index: 6;
+      left: 156px;
+      top: 18px;
+      max-width: 190px;
+      padding: 12px 16px;
+      border-radius: 20px 20px 20px 6px;
+      background: var(--white);
+      border: 2px solid var(--orange);
+      box-shadow: 0 10px 24px rgba(255, 159, 90, 0.22);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+      transform: rotate(2deg);
+    }
+
+    .preview-card {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 30px 70px rgba(98, 196, 241, 0.22), inset 0 0 0 6px rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(16px);
+      transform: rotate(-2deg);
+      transition: transform 0.6s var(--bounce), box-shadow 0.4s ease;
+      overflow: hidden;
+    }
+
+    .hero-visual:hover .preview-card {
+      transform: rotate(0deg) scale(1.02);
+      box-shadow: 0 38px 84px rgba(98, 196, 241, 0.27), inset 0 0 0 6px rgba(255, 255, 255, 0.55);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-family: var(--round);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+    }
+
+    .preview-dots { display: flex; gap: 7px; }
+    .preview-dots span { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); }
+    .preview-dots span:nth-child(1) { background: var(--coral); }
+    .preview-dots span:nth-child(2) { background: var(--yellow); }
+    .preview-dots span:nth-child(3) { background: var(--sky); }
+
+    .preview-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 2px dashed rgba(58, 46, 74, 0.1);
+    }
+
+    .preview-row:last-child { border-bottom: 0; }
+
+    .preview-index {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 13px;
+      transform: rotate(-4deg);
+    }
+
+    .preview-title { font-weight: 900; margin-bottom: 4px; }
+    .preview-text { font-size: 14px; color: var(--ink-soft); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #E4F8EC;
+      border: 1.5px solid #58BE8A;
+      color: #287A53;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .quiz-box { margin-top: 12px; padding: 14px; border-radius: 20px; background: #F7FBFF; border: 2px solid rgba(98, 196, 241, 0.32); }
+    .quiz-question { font-weight: 850; margin-bottom: 10px; }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .quiz-option {
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 2px solid rgba(58, 46, 74, 0.12);
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink-soft);
+      transition: transform 0.35s var(--bounce), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .quiz-option:hover { transform: scale(1.04) rotate(-1deg); }
+    .quiz-option.correct { background: #E4F8EC; border-color: #58BE8A; color: #287A53; box-shadow: 0 6px 0 rgba(88, 190, 138, 0.3); }
+
+    .float-note {
+      position: absolute;
+      right: -22px;
+      bottom: 26px;
+      z-index: 8;
+      padding: 16px 20px;
+      border-radius: 26px;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink);
+      transform: rotate(4deg);
+    }
+
+    .float-note strong { display: block; font-family: var(--round); font-size: 28px; line-height: 1; }
+    .float-note span { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; }
+    .float-note em {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #fff;
+      font-style: normal;
+      font-size: 11px;
+      transform: rotate(-3deg);
+    }
+
+    .ticker {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      padding: 14px 0;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.55);
+      border-top: 2px dashed rgba(58, 46, 74, 0.12);
+      border-bottom: 2px dashed rgba(58, 46, 74, 0.12);
+    }
+
+    .ticker-track { display: flex; gap: 14px; width: max-content; animation: tickerMove 26s linear infinite; }
+    .ticker-track span {
+      flex: none;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 850;
+      box-shadow: 0 5px 0 rgba(58, 46, 74, 0.9);
+    }
+
+    .ticker-track span:nth-child(3n+1) { background: #FFE3EB; border-color: var(--coral-2); box-shadow: 0 5px 0 var(--coral-2); }
+    .ticker-track span:nth-child(3n+2) { background: #E1F5FF; border-color: var(--sky-2); box-shadow: 0 5px 0 var(--sky-2); }
+    .ticker-track span:nth-child(3n+3) { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 5px 0 #58BE8A; }
+
+    @keyframes tickerMove { to { transform: translateX(-50%); } }
+
+    .section { position: relative; z-index: 1; padding: 108px 0; }
+    .section-head { max-width: 760px; margin-bottom: 44px; }
+
+    .section-head h2, .final-card h2 {
+      margin: 18px 0 16px;
+      font-size: clamp(34px, 4.2vw, 54px);
+      line-height: 1.16;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+    }
+
+    .section-head p { max-width: 650px; color: var(--ink-soft); font-size: 17px; margin-bottom: 0; }
+
+    .fun-card {
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 12px 0 var(--ink);
+      transition: transform 0.45s var(--bounce), box-shadow 0.3s ease;
+    }
+
+    .fun-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 18px 0 var(--ink); }
+    .card-coral { background: #FFF0F4; box-shadow: 0 12px 0 var(--coral-2); border-color: var(--coral-2); }
+    .card-coral:hover { box-shadow: 0 18px 0 var(--coral-2); }
+    .card-mint { background: #EEFBF3; box-shadow: 0 12px 0 #58BE8A; border-color: #58BE8A; }
+    .card-mint:hover { box-shadow: 0 18px 0 #58BE8A; }
+    .card-sky { background: #EAF8FF; box-shadow: 0 12px 0 var(--sky-2); border-color: var(--sky-2); }
+    .card-sky:hover { box-shadow: 0 18px 0 var(--sky-2); }
+    .card-yellow { background: #FFF6D8; box-shadow: 0 12px 0 #E8B92F; border-color: #E8B92F; }
+    .card-yellow:hover { box-shadow: 0 18px 0 #E8B92F; }
+
+    .card-badge {
+      display: inline-flex;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid currentColor;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      margin-bottom: 18px;
+    }
+
+    .fun-card h3 { font-size: 24px; margin-bottom: 20px; letter-spacing: -0.02em; }
+    .fun-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 13px; }
+
+    .fun-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; font-weight: 650; }
+
+    .fun-list li::before {
+      content: "";
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: grid;
+      place-items: center;
+      font-family: var(--round);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .card-coral .fun-list li::before { content: "×"; color: var(--coral-2); }
+    .card-mint .fun-list li::before { content: ""; border-color: #58BE8A; position: relative; }
+    .card-mint .fun-list li { position: relative; }
+    .card-mint .fun-list li::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #58BE8A;
+      border-bottom: 2px solid #58BE8A;
+      transform: rotate(-45deg);
+    }
+
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .step-card {
+      position: relative;
+      min-height: 230px;
+      padding: 26px 22px;
+      border-radius: var(--radius-lg);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink);
+      transition: transform 0.45s var(--bounce), box-shadow 0.3s ease;
+    }
+
+    .step-card:hover { transform: translateY(-8px) rotate(-1deg) scale(1.03); box-shadow: 0 17px 0 var(--ink); }
+    .step-card:nth-child(1) { background: #FFF0F4; box-shadow: 0 10px 0 var(--coral-2); }
+    .step-card:nth-child(2) { background: #E1F5FF; box-shadow: 0 10px 0 var(--sky-2); }
+    .step-card:nth-child(3) { background: #E4F8EC; box-shadow: 0 10px 0 #58BE8A; }
+    .step-card:nth-child(4) { background: #FFF6D8; box-shadow: 0 10px 0 #E8B92F; }
+    .step-card:nth-child(1):hover { box-shadow: 0 17px 0 var(--coral-2); }
+    .step-card:nth-child(2):hover { box-shadow: 0 17px 0 var(--sky-2); }
+    .step-card:nth-child(3):hover { box-shadow: 0 17px 0 #58BE8A; }
+    .step-card:nth-child(4):hover { box-shadow: 0 17px 0 #E8B92F; }
+
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 18px;
+      margin-bottom: 20px;
+      transform: rotate(-5deg);
+    }
+
+    .step-card h3 { font-size: 19px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--ink-soft); margin-bottom: 0; }
+    .feature-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .feature-card { grid-column: span 6; min-height: 264px; }
+    .feature-card.wide { grid-column: span 7; }
+    .feature-card.narrow { grid-column: span 5; }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      margin-bottom: 18px;
+      transition: transform 0.45s var(--bounce);
+    }
+
+    .feature-icon svg { width: 26px; height: 26px; }
+    .fun-card:hover .feature-icon { transform: rotate(-8deg) scale(1.12); }
+
+    .feature-proof {
+      display: inline-flex;
+      margin-top: 22px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid currentColor;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .demo-section {
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255, 226, 122, 0.55), transparent 30%),
+        radial-gradient(circle at 88% 86%, rgba(255, 122, 156, 0.25), transparent 32%),
+        linear-gradient(180deg, #E9F8FF, #FFF7E6);
+      border-top: 3px dashed rgba(58, 46, 74, 0.12);
+      border-bottom: 3px dashed rgba(58, 46, 74, 0.12);
+    }
+
+    .demo-tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+
+    .demo-tab {
+      padding: 11px 19px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--ink);
+      transition: transform 0.42s var(--bounce), box-shadow 0.3s ease, background 0.2s ease;
+    }
+
+    .demo-tab:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 10px 0 var(--ink); }
+    .demo-tab[aria-selected="true"] { background: var(--coral); border-color: var(--coral-2); color: #fff; box-shadow: 0 6px 0 var(--coral-2); }
+    .demo-tab[aria-selected="true"]:hover { box-shadow: 0 10px 0 var(--coral-2); }
+
+    .demo-panel {
+      display: none;
+      padding: 28px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.82);
+      border: 3px solid var(--white);
+      box-shadow: 0 24px 60px rgba(98, 196, 241, 0.2);
+      backdrop-filter: blur(14px);
+    }
+
+    .demo-panel.active { display: block; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .compare-col { position: relative; padding: 26px; border-radius: 28px; min-height: 360px; }
+    .notebook { background: #FFF8E2; border: 2.5px dashed #E8B92F; }
+
+    .notebook::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -12px;
+      width: 96px;
+      height: 24px;
+      transform: translateX(-50%) rotate(-2deg);
+      background: rgba(255, 122, 156, 0.55);
+      border-radius: 6px;
+    }
+
+    .game-card { background: #F1FAFF; border: 2.5px solid var(--sky-2); box-shadow: 0 12px 0 rgba(98, 196, 241, 0.28); }
+
+    .compare-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--round);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .slot-chip { padding: 4px 9px; border-radius: 999px; border: 1.5px solid currentColor; font-size: 10px; opacity: 0.65; font-weight: 700; }
+    .lecture-text { font-size: 15px; line-height: 1.95; color: var(--ink); }
+    .lecture-text mark { background: var(--yellow); color: var(--ink); padding: 2px 5px; border-radius: 7px; }
+    .question-card { padding: 18px; border-radius: 22px; background: var(--white); border: 2px solid rgba(58, 46, 74, 0.1); }
+    .question-meta { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; font-size: 11px; font-weight: 800; color: var(--ink-soft); margin-bottom: 12px; }
+    .question-meta b { padding: 4px 9px; border-radius: 999px; background: var(--coral); color: #fff; }
+    .question-title { font-size: 16px; font-weight: 850; margin-bottom: 14px; }
+    .option-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: var(--white);
+      border: 2px solid rgba(58, 46, 74, 0.12);
+      font-size: 14px;
+      font-weight: 750;
+      transition: transform 0.35s var(--bounce);
+    }
+
+    .option-item:hover { transform: scale(1.03) rotate(-1deg); }
+    .option-item.correct { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 6px 0 rgba(88, 190, 138, 0.28); }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      font-family: var(--round);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .demo-footnote { margin-top: 16px; font-size: 12px; color: var(--ink-soft); }
+    .point-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .point-card { padding: 18px; border-radius: 22px; background: var(--white); border: 2px solid rgba(58, 46, 74, 0.1); }
+    .point-card h4 { font-size: 15px; margin-bottom: 6px; }
+    .point-card p { font-size: 12px; color: var(--ink-soft); margin: 0; }
+    .point-card.accent { background: #FFF6D8; border-color: #E8B92F; }
+    .report-grid { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; }
+
+    .report-ring {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      margin: auto;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--coral) 0 72%, #E4F8EC 72% 100%);
+      position: relative;
+    }
+
+    .report-ring::before { content: ""; width: 148px; height: 148px; border-radius: 50%; background: var(--white); }
+    .report-ring span { position: absolute; font-family: var(--round); font-size: 38px; font-weight: 900; color: var(--coral-2); }
+    .report-metrics { display: grid; gap: 16px; }
+    .metric-row { display: grid; grid-template-columns: 100px 1fr 44px; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; }
+    .metric-bar { height: 12px; border-radius: 999px; background: #F1E7EB; overflow: hidden; }
+    .metric-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--coral), var(--orange)); }
+    .metric-value { font-family: var(--round); color: var(--coral-2); text-align: right; }
+
+    .trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 66px; }
+    .trust-card { padding: 24px; border-radius: 26px; border: 2.5px solid var(--ink); box-shadow: 0 9px 0 var(--ink); transition: transform 0.42s var(--bounce), box-shadow 0.3s ease; }
+    .trust-card:hover { transform: translateY(-7px) rotate(1deg) scale(1.03); box-shadow: 0 15px 0 var(--ink); }
+    .trust-card:nth-child(1) { background: #FFF0F4; box-shadow: 0 9px 0 var(--coral-2); }
+    .trust-card:nth-child(2) { background: #E1F5FF; box-shadow: 0 9px 0 var(--sky-2); }
+    .trust-card:nth-child(3) { background: #E4F8EC; box-shadow: 0 9px 0 #58BE8A; }
+    .trust-card:nth-child(4) { background: #FFF6D8; box-shadow: 0 9px 0 #E8B92F; }
+    .trust-card svg { width: 28px; height: 28px; margin-bottom: 16px; }
+    .trust-card h3 { font-size: 16px; margin-bottom: 5px; }
+    .trust-card p { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+    .faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; }
+    .faq-wrap h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.16; letter-spacing: -0.04em; margin: 16px 0; }
+    .faq-wrap p { color: var(--ink-soft); }
+    .faq-list { display: grid; gap: 12px; }
+    details { border-radius: 22px; background: var(--white); border: 2px solid rgba(58, 46, 74, 0.1); padding: 0 20px; }
+    summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-weight: 850; font-size: 15px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #FFF0F4; color: var(--coral-2); font-family: var(--round); font-size: 19px; font-weight: 900; transition: transform 0.3s var(--bounce); }
+    details[open] summary::after { transform: rotate(45deg); background: #E4F8EC; color: #287A53; }
+    details p { margin: 0 0 18px; color: var(--ink-soft); font-size: 14px; }
+
+    .final-section { padding: 40px 0 100px; position: relative; z-index: 1; }
+
+    .final-card {
+      position: relative;
+      overflow: hidden;
+      padding: 70px;
+      border-radius: 48px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 16px 0 var(--ink);
+      background: linear-gradient(135deg, #FFF1B8 0%, #FFD8C2 48%, #CFF0FF 100%);
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 46px;
+      align-items: center;
+    }
+
+    .final-card::before { content: ""; position: absolute; width: 260px; height: 260px; right: -70px; top: -100px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+    .final-card h2 { margin: 16px 0 14px; }
+    .final-card p { color: var(--ink-soft); font-size: 17px; max-width: 560px; margin-bottom: 0; }
+    .final-side { position: relative; z-index: 2; display: grid; gap: 12px; justify-items: start; }
+    .cta-hint { padding: 6px 13px; border-radius: 999px; background: var(--white); border: 2px solid var(--coral-2); color: var(--coral-2); font-size: 12px; font-weight: 900; transform: rotate(-2deg); }
+
+    .site-footer { position: relative; z-index: 1; padding: 34px 0 52px; }
+
+    .footer-card {
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+      padding: 28px 30px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 241, 184, 0.72));
+      border: 2.5px dashed rgba(58, 46, 74, 0.18);
+      box-shadow: 0 16px 38px rgba(255, 122, 156, 0.14);
+      text-align: center;
+    }
+
+    .footer-members {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+    }
+
+    .footer-label {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid rgba(58, 46, 74, 0.16);
+      color: var(--ink-soft);
+      font-weight: 800;
+    }
+
+    .member-tag {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .member-tag:nth-of-type(2) { background: #FFE3EB; border-color: var(--coral-2); box-shadow: 0 5px 0 var(--coral-2); color: #B93A5C; transform: rotate(-2deg); }
+    .member-tag:nth-of-type(4) { background: #E1F5FF; border-color: var(--sky-2); box-shadow: 0 5px 0 var(--sky-2); color: #26749B; transform: rotate(1.5deg); }
+    .member-tag:nth-of-type(6) { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 5px 0 #58BE8A; color: #287A53; transform: rotate(-1deg); }
+    .member-sep { color: rgba(58, 46, 74, 0.35); font-weight: 900; }
+
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFF1B8, #FFD8C2);
+      border: 2px solid var(--coral-2);
+      color: var(--ink);
+      font-family: var(--round);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 5px 0 var(--coral-2), 0 0 0 4px rgba(255, 226, 122, 0.32), 0 0 18px rgba(255, 122, 156, 0.4);
+      animation: creatorGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes creatorGlow {
+      0%, 100% { box-shadow: 0 5px 0 var(--coral-2), 0 0 0 4px rgba(255, 226, 122, 0.32), 0 0 18px rgba(255, 122, 156, 0.4); }
+      50% { box-shadow: 0 5px 0 var(--coral-2), 0 0 0 7px rgba(255, 226, 122, 0.16), 0 0 26px rgba(255, 122, 156, 0.52); }
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .footer-bottom a { font-weight: 900; color: var(--coral-2); }
+
+    .reveal { opacity: 0; transform: translateY(24px) scale(0.98); transition: opacity 0.65s ease, transform 0.8s var(--bounce); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 60px; }
+      .hero-visual { max-width: 720px; width: 100%; margin-inline: auto; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .trust-grid { grid-template-columns: 1fr 1fr; }
+      .faq-wrap { grid-template-columns: 1fr; gap: 32px; }
+      .final-card { grid-template-columns: 1fr; align-items: start; }
+    }
+
+    @media (max-width: 780px) {
+      .container { width: min(100% - 32px, 1180px); }
+      .nav-links { display: none; }
+      .nav { min-height: 66px; }
+      .hero { padding: 72px 0 60px; }
+      h1 { font-size: clamp(40px, 11.5vw, 58px); }
+      .hero-lead { font-size: 16px; }
+      .mascot { width: 142px; left: -4px; top: -44px; }
+      .mascot-bubble { left: 112px; top: 0; max-width: 150px; font-size: 11px; padding: 9px 12px; }
+      .preview-card { padding: 18px; border-radius: 28px; }
+      .preview-row { grid-template-columns: 1fr; gap: 8px; }
+      .quiz-options, .option-list { grid-template-columns: 1fr; }
+      .float-note { position: static; margin-top: 18px; transform: rotate(2deg); }
+      .section { padding: 76px 0; }
+      .problem-grid, .compare-grid, .report-grid { grid-template-columns: 1fr; }
+      .feature-card.wide, .feature-card.narrow { grid-column: span 12; }
+      .point-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: 84px 1fr 40px; }
+      .final-card { padding: 40px 26px; border-radius: 34px; }
+      .footer-card { padding: 22px 18px; border-radius: 28px; gap: 14px; }
+      .footer-members { gap: 8px; font-size: 14px; }
+      .creator-badge { font-size: 10px; padding: 7px 12px; }
+      .footer-bottom { font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
 </head>
 <body>
+  <div class="blob blob-one" aria-hidden="true"></div>
+  <div class="blob blob-two" aria-hidden="true"></div>
+  <div class="blob blob-three" aria-hidden="true"></div>
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#top"><span class="brand-ico" aria-hidden="true">📚</span><span>知识点复习助手</span></a>
-    <nav class="top-nav" aria-label="页面导航">
-      <a href="#why">为什么</a>
-      <a href="#features">功能</a>
-      <a href="#shots">界面</a>
-      <a href="#how">怎么用</a>
-      <a href="#who">适合谁</a>
-    </nav>
-    <a class="btn btn-primary btn-sm" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">开始复习</a>
-  </div>
-</header>
-
-<main id="top">
-
-  <!-- Hero -->
-  <section class="hero">
-    <div class="wrap">
-      <span class="badge">AI 学习工具 · 课程复习</span>
-      <h1>知识点复习助手</h1>
-      <p class="tagline">上传课堂材料 → <b>自动分类归档</b> → 三种题型滚动复习 → <b>错题分区再练</b> → 每次生成练习报告</p>
-      <p class="lead">把一节课的 PPT、讲义或笔记丢进来，自动拆成知识点、按学科分类；答完即判，答错的按知识点分区归档，练完还能拿到一份练习报告。</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">
-          立即开始复习
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a class="btn btn-ghost" href="https://x33c3778ss.coze.site/wrong-book" target="_blank" rel="noopener">看看错题本</a>
-      </div>
-      <ul class="meta">
-        <li>支持 PPT / PDF / Word / TXT</li>
-        <li>单选 · 填空 · 判断</li>
-        <li>浏览器打开即用，无需安装</li>
-      </ul>
-
-      <figure class="window">
-        <div class="window-bar" aria-hidden="true">
-          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-          <span class="url">x33c3778ss.coze.site</span>
-        </div>
-        <img src="assets/home.png" alt="知识点复习助手首页：导入课堂材料，支持上传 PPT / 文档或直接粘贴学习内容">
-      </figure>
-
-      <div class="stats">
-        <div class="stat"><b>3</b><span>种题型自由组合</span></div>
-        <div class="stat"><b>4</b><span>类文档直接导入</span></div>
-        <div class="stat"><b>5</b><span>个功能模块打通</span></div>
-        <div class="stat"><b>0</b><span>安装与配置</span></div>
-      </div>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="知识点复习助手首页">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>知识点复习助手</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#problem">为什么需要</a>
+        <a href="#features">核心功能</a>
+        <a href="#demo">效果演示</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a class="btn btn-candy btn-small" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">免费体验</a>
     </div>
-  </section>
+  </header>
 
-  <!-- 为什么 -->
-  <section id="why">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="eyebrow">为什么做这个</div>
-        <h2>复习最花时间的，不是“看”，是“整理”和“检验”</h2>
-        <p>课件、讲义、笔记各一份，重点靠翻；看懂了不等于会做；错过的题下次照样错。</p>
-      </div>
-      <div class="grid-3">
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h9M4 10h9M4 15h6"/><path d="M17 4v16M14 17l3 3 3-3"/></svg></div>
-          <h3>材料太散</h3>
-          <p>一份课拆成课件、讲义、笔记三个版本，知识点散落其中，整理一遍就要半天。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 9h.01M15 9h.01M9 15c.8-1 1.8-1.5 3-1.5s2.2.5 3 1.5"/></svg></div>
-          <h3>看完 ≠ 会做</h3>
-          <p>读完一遍觉得懂了，一合上书就说不清；没有即时反馈，不知道自己到底哪儿没懂。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/></svg></div>
-          <h3>错题没人管</h3>
-          <p>错一次记不住，也没人替你留档；下次遇到同一个知识点，大概率还是错。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 功能 -->
-  <section id="features">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="eyebrow">核心功能</div>
-        <h2>从一份材料，到一轮完整复习</h2>
-        <p>导入、拆解、出题、判题、归档，一条链路在同一个页面里走完。</p>
-      </div>
-      <div class="grid-6">
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
-          <h3>导入即解析</h3>
-          <p>上传 PPT / PDF / Word / TXT，或直接粘贴讲义文字；自动提取内容，材料不够时会联网补充背景。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg></div>
-          <h3>自动分类 + 标签</h3>
-          <p>解析后自动判定学科（高等数学、人工智能概论……），标签可重命名，知识点按分类分组展开。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h7M4 12h7M4 18h7"/><path d="M15 5v14M12 16l3 3 3-3"/></svg></div>
-          <h3>拖拽排序</h3>
-          <p>知识点列表可以拖动调整顺序，把最该先复习的放到最前面，不用按解析结果将就。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.6"/></svg></div>
-          <h3>三题型出题</h3>
-          <p>单选题、填空题、判断题自由勾选，每种题型出几道自己定，混合生成一份卷子。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
-          <h3>答完即判</h3>
-          <p>提交后立刻给出对错，附正确答案和逐项解析，错在哪一句都写得清楚。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7v13h13"/><path d="M7 3h14v13H7z"/></svg></div>
-          <h3>错题分区归档</h3>
-          <p>答错自动进错题库，按知识点分类分区展示，高数错题放一起、马哲错题放一起。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></div>
-          <h3>滚动复习 + 定点重做</h3>
-          <p>只刷「未掌握」的题，也能单独重做某一题或整类重做；答对标记已掌握，仍答错就留在错题库。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></div>
-          <h3>归档小结</h3>
-          <p>每轮复习生成练习报告：正确率、已掌握与未掌握知识点、建议复习方向，历史报告随时回看。</p>
-        </article>
-        <article class="card">
-          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10l3 4v14H4V7l3-4Z"/><path d="M8 12h8M8 16h5"/></svg></div>
-          <h3>重复材料检测</h3>
-          <p>同一份材料重复上传会被识别，一键清理多余副本与空壳残留，避免题目重复。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 界面 -->
-  <section id="shots">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="eyebrow">真实界面</div>
-        <h2>现在的样子</h2>
-        <p>下面都是线上版本的实际截图，点页面任意「开始复习」就能走一遍完整流程。</p>
-      </div>
-      <div class="shots">
-        <figure>
-          <div class="window">
-            <div class="window-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">x33c3778ss.coze.site · 开始复习</span></div>
-            <img src="assets/topics.png" alt="选题页：知识点按学科分类分组，勾选后选择题型与数量">
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="sticker-row">
+            <span class="sticker coral">拒绝“马冬梅定律”</span>
+            <span class="sticker sky">一看就会，一做就废？</span>
+            <span class="sticker mint">别背了，直接测</span>
           </div>
-          <figcaption>按分类勾知识点，再选题型、定数量</figcaption>
-        </figure>
-        <div class="shots-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">归档小结</span></div>
-              <img src="assets/archive.png" alt="归档小结页：每轮练习的正确率、已掌握与未掌握知识点、复习建议">
-            </div>
-            <figcaption>练完自动生成练习报告</figcaption>
-          </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">错题本</span></div>
-              <img src="assets/wrongbook-grouped.png" alt="错题本：按知识点分类分区展示未掌握与已掌握错题">
-            </div>
-            <figcaption>错题按知识点分区，可单题或整类重做</figcaption>
-          </figure>
-        </div>
-        <figure>
-          <div class="window">
-            <div class="window-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">答题 · 答错</span></div>
-            <img src="assets/quiz-wrong.png" alt="答错反馈：提示已记入错题库，并给出正确答案和解析">
+          <span class="pill-label">PPT / PDF / Word / TXT → 可复习的题库</span>
+          <h1 id="hero-title"><span class="headline-line">把讲义变试题，</span><br /><span class="marker">把看过变会做</span></h1>
+          <p class="hero-lead">上传课堂材料或粘贴笔记，系统自动拆出知识点、生成单选 / 填空 / 判断题，错题自动收录，每轮练习留下报告。像闯关一样，把知识一点点打下来。</p>
+          <div class="hero-actions">
+            <a class="btn btn-candy" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">免费体验</a>
+            <a class="btn btn-soft" href="#demo">先看效果演示</a>
           </div>
-          <figcaption>答错：自动记入错题库，附正确答案与解析</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 流程 -->
-  <section id="how">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="eyebrow">怎么用</div>
-        <h2>四步，一节课的材料就能开刷</h2>
-        <p>不用装软件，也不用注册复杂账号，打开链接就能开始。</p>
-      </div>
-      <div class="steps">
-        <article class="step"><div class="n">1</div><h3>导入材料</h3><p>上传 PPT / PDF / Word / TXT，或把文字直接粘进输入框。</p></article>
-        <article class="step"><div class="n">2</div><h3>解析分类</h3><p>拆出知识点、自动判定学科分类，按分类分组列出。</p></article>
-        <article class="step"><div class="n">3</div><h3>选题刷题</h3><p>勾知识点（可拖拽排序）、选题型，一题一判看解析。</p></article>
-        <article class="step"><div class="n">4</div><h3>错题与报告</h3><p>错题分区归档，再练到掌握；每轮结束生成练习报告。</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 错题闭环 -->
-  <section>
-    <div class="wrap">
-      <div class="loop">
-        <div>
-          <div class="eyebrow" style="color:#7fa88b">错题闭环</div>
-          <h2>答错不是结束，是下一轮的开始</h2>
-          <p>错题库不是收藏夹：每道错题都记着错了几次，只刷「未掌握」的那部分，答对了才从清单里消失。</p>
+          <p class="microcopy">无需注册 · 支持 PPT / PDF / Word / TXT · 同一浏览器自动保存</p>
         </div>
-        <div class="loop-list">
-          <div class="loop-item"><span class="k">01</span><div><b>分区收录</b><span>答错即入库，按知识点分类分区，并记录答错次数。</span></div></div>
-          <div class="loop-item"><span class="k">02</span><div><b>滚动复习</b><span>「滚动复习未掌握错题」，一次只练不会的那几道。</span></div></div>
-          <div class="loop-item"><span class="k">03</span><div><b>练到掌握</b><span>答对标记「已掌握」；仍答错就继续留在错题库。</span></div></div>
+
+        <div class="hero-visual reveal" aria-label="产品效果预览">
+          <svg class="mascot" viewBox="0 0 220 220" role="img" aria-label="抱着书本的小柴犬吉祥物">
+            <defs>
+              <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFD19A" />
+                <stop offset="100%" stop-color="#F59B63" />
+              </linearGradient>
+              <linearGradient id="book" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8ED8F8" />
+                <stop offset="100%" stop-color="#62C4F1" />
+              </linearGradient>
+              <filter id="mascotShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#3A2E4A" flood-opacity="0.2" />
+              </filter>
+            </defs>
+            <ellipse cx="110" cy="205" rx="66" ry="10" fill="rgba(58,46,74,.12)" />
+            <g filter="url(#mascotShadow)" stroke="#3A2E4A" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M56 82 L45 34 Q44 25 53 28 L89 50 Z" fill="#F2A26B" stroke-width="4" />
+              <path d="M164 82 L175 34 Q176 25 167 28 L131 50 Z" fill="#F2A26B" stroke-width="4" />
+              <path d="M61 70 L55 43 L79 55 Z" fill="#FFD9C7" stroke-width="2.5" />
+              <path d="M159 70 L165 43 L141 55 Z" fill="#FFD9C7" stroke-width="2.5" />
+              <ellipse cx="110" cy="94" rx="68" ry="57" fill="url(#fur)" stroke-width="4" />
+              <ellipse cx="110" cy="113" rx="46" ry="34" fill="#FFF6E8" stroke-width="0" />
+              <circle cx="86" cy="93" r="7.5" fill="#3A2E4A" stroke-width="0" />
+              <circle cx="134" cy="93" r="7.5" fill="#3A2E4A" stroke-width="0" />
+              <circle cx="88" cy="90.5" r="2.4" fill="#fff" stroke-width="0" />
+              <circle cx="136" cy="90.5" r="2.4" fill="#fff" stroke-width="0" />
+              <ellipse cx="72" cy="112" rx="10" ry="6" fill="#FF9BAE" opacity="0.75" stroke-width="0" />
+              <ellipse cx="148" cy="112" rx="10" ry="6" fill="#FF9BAE" opacity="0.75" stroke-width="0" />
+              <path d="M104 111 Q110 106 116 111 Q110 119 104 111 Z" fill="#3A2E4A" stroke-width="0" />
+              <path d="M110 117 Q105 126 97 122 M110 117 Q115 126 123 122" fill="none" stroke-width="3" />
+              <ellipse cx="110" cy="164" rx="52" ry="41" fill="url(#fur)" stroke-width="4" />
+              <ellipse cx="110" cy="174" rx="30" ry="22" fill="#FFF6E8" stroke-width="0" />
+              <path d="M77 158 Q110 145 143 158 L143 190 Q110 181 77 190 Z" fill="url(#book)" stroke-width="4" />
+              <path d="M110 152 L110 185" fill="none" stroke-width="3" />
+              <path d="M87 166 L102 162 M87 174 L102 170 M118 162 L133 166 M118 170 L133 174" fill="none" stroke="#fff" stroke-width="3" />
+              <circle cx="74" cy="164" r="13" fill="#FFD9A8" stroke-width="3" />
+              <circle cx="146" cy="164" r="13" fill="#FFD9A8" stroke-width="3" />
+            </g>
+          </svg>
+          <div class="mascot-bubble">汪！讲义交给我，知识点一个都别想跑。</div>
+
+          <div class="preview-card" data-slot="live-output">
+            <div class="preview-bar">
+              <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span>LIVE OUTPUT</span>
+            </div>
+            <div class="preview-row">
+              <div class="preview-index">01</div>
+              <div>
+                <div class="preview-title">输入材料</div>
+                <div class="preview-text">粘贴一段高中生物讲义，或上传课堂 PPT / PDF。</div>
+              </div>
+            </div>
+            <div class="preview-row">
+              <div class="preview-index">02</div>
+              <div>
+                <div class="preview-title">智能拆解</div>
+                <div class="preview-text">榨干讲义的最后一滴知识点，自动归入「高中生物」。</div>
+                <div class="tag-row" aria-label="生成的知识点示例">
+                  <span class="mini-tag">光合作用的阶段划分</span>
+                  <span class="mini-tag">光反应的发生场所</span>
+                  <span class="mini-tag">暗反应的产物</span>
+                </div>
+              </div>
+            </div>
+            <div class="preview-row" data-slot="generated-question">
+              <div class="preview-index">03</div>
+              <div>
+                <div class="preview-title">生成练习 · 示例输出</div>
+                <div class="quiz-box">
+                  <div class="quiz-question">光反应发生在叶绿体的哪个部位？</div>
+                  <div class="quiz-options">
+                    <div class="quiz-option">A. 叶绿体基质</div>
+                    <div class="quiz-option correct">B. 类囊体薄膜</div>
+                    <div class="quiz-option">C. 细胞质基质</div>
+                    <div class="quiz-option">D. 线粒体内膜</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-note">
+            <strong>1 → 7</strong>
+            <span>段讲义，变成可复习知识点</span>
+            <em>AI 替你受背书的苦</em>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 适合谁 -->
-  <section id="who">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="eyebrow">目标用户与场景</div>
-        <h2>为需要反复记忆的课程准备</h2>
-        <p>主要面向大学生，尤其是人文社科这类以概念、观点、时间线为主的课程；也适合任何要用材料自测的备考场景。</p>
-      </div>
-      <div class="grid-3">
-        <article class="card scene">
-          <span class="tag">场景一</span>
-          <h3>课后十分钟</h3>
-          <p>下课后趁热把当堂 PPT 传上去，刷一轮题，把当天内容钉住。</p>
-        </article>
-        <article class="card scene">
-          <span class="tag">场景二</span>
-          <h3>考前集中刷</h3>
-          <p>整门课材料分批导入，按知识点滚动复习，考前只过错题。</p>
-        </article>
-        <article class="card scene">
-          <span class="tag">场景三</span>
-          <h3>课前摸底</h3>
-          <p>上课前先出几道题，带着不会的地方去听讲，效率更高。</p>
-        </article>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>马冬梅定律</span><span>一看就会，一做就废</span><span>笔记抄到手酸</span><span>错题反复错</span><span>考前马冬梅，考后孙红雷</span>
+        <span>马冬梅定律</span><span>一看就会，一做就废</span><span>笔记抄到手酸</span><span>错题反复错</span><span>考前马冬梅，考后孙红雷</span>
       </div>
     </div>
-  </section>
 
-  <!-- 边界 -->
-  <section>
-    <div class="wrap">
-      <div class="limits">
-        <div class="eyebrow">迭代记录</div>
-        <h2>已经知道的不足</h2>
-        <p>下面这些问题我们测出来了，写在这里，也写进了测试记录。</p>
-        <ul class="limit-list">
-          <li><b>数学公式渲染</b>部分 $...$ 公式目前按原文显示，正在处理，修好后会替换新的界面截图。</li>
-          <li><b>上传上限</b>平台限制单文件 16MB，超过会提示压缩或粘贴文字。</li>
-          <li><b>扫描版 PPT</b>图片型页面提取不到文字会提示失败，转成 PDF 或直接粘贴文字即可继续。</li>
-        </ul>
+    <section class="section" id="problem" aria-labelledby="problem-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sticker-row">
+            <span class="sticker coral">看着全熟</span>
+            <span class="sticker sky">一做全废</span>
+          </div>
+          <h2 id="problem-title">不是你不努力，是方法有点坑</h2>
+          <p>课堂材料是线性的，记忆是点状的。把材料拆成知识点，再用题目立刻回测，你才知道哪些是真会，哪些只是“我好像见过”。</p>
+        </div>
+        <div class="problem-grid">
+          <article class="fun-card card-coral reveal">
+            <span class="card-badge">BEFORE · 看过</span>
+            <h3>材料很多，掌握感很少</h3>
+            <ul class="fun-list">
+              <li>笔记做了一整本，脑子依然空空如也</li>
+              <li>考前翻书马冬梅，考后对答案孙红雷</li>
+              <li>错题散落各处，下次遇到还是“这题我见过”</li>
+              <li>合上讲义那一刻，知识也跟着一起下班</li>
+            </ul>
+          </article>
+          <article class="fun-card card-mint reveal">
+            <span class="card-badge">AFTER · 会做</span>
+            <h3>每个知识点，都能立刻被检验</h3>
+            <ul class="fun-list">
+              <li>榨干讲义的最后一滴知识点，不用再手工“抄书”</li>
+              <li>按点出题，专治“我以为我会了”</li>
+              <li>错题自动归档，不当“失忆选手”</li>
+              <li>报告直接告诉你：下一轮该补哪一刀</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="steps-title" style="background: rgba(255,255,255,.45);">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="pill-label">HOW IT WORKS</span>
+          <h2 id="steps-title">四步，把一份材料变成一轮复习</h2>
+          <p>不需要重新整理一套笔记，也不需要手动出题。从材料到练习，路径越短，越容易坚持。</p>
+        </div>
+        <div class="steps">
+          <div class="step-card reveal"><div class="step-num">01</div><h3>导入</h3><p>上传 PPT / PDF / Word / TXT，或直接粘贴学习内容。</p></div>
+          <div class="step-card reveal"><div class="step-num">02</div><h3>拆解</h3><p>榨干讲义的最后一滴知识点，自动归类并拆成可复习的点。</p></div>
+          <div class="step-card reveal"><div class="step-num">03</div><h3>练习</h3><p>选择单选、填空、判断题，控制题量后开始答题。</p></div>
+          <div class="step-card reveal"><div class="step-num">04</div><h3>闭环</h3><p>错题归档再练，练习报告记录正确率和复习建议。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="pill-label">CORE FEATURES</span>
+          <h2 id="features-title">不是多一个笔记软件，是把笔记变成练习</h2>
+          <p>它的价值不在“存下材料”，而在让材料持续产生练习、反馈和下一次复习动作。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="fun-card feature-card wide card-sky reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h7M8 11h7"/></svg></span>
+              <h3>材料进来，知识点出来</h3>
+              <p>榨干讲义的最后一滴知识点：自动解析文字、归类学科、拆成可复习的点。知识点还能重命名、删除、批量管理。</p>
+            </div>
+            <span class="feature-proof">实测：1 段讲义 → 7 个知识点</span>
+          </article>
+          <article class="fun-card feature-card narrow card-coral reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              <h3>按知识点练，不盲刷</h3>
+              <p>今天没听懂哪一个点，就只练哪一个点。三种题型混合生成，题量由你决定。</p>
+            </div>
+          </article>
+          <article class="fun-card feature-card narrow card-mint reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+              <h3>错题自动留下来</h3>
+              <p>答错的题自动进入错题本，滚动复习直到掌握，不用再手抄错题。</p>
+            </div>
+          </article>
+          <article class="fun-card feature-card wide card-yellow reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M13 15V8M18 15v-7"/></svg></span>
+              <h3>每轮都有报告，下一次复习有方向</h3>
+              <p>练习结束后自动归档正确率、掌握情况和复习建议。无需注册，通过身份码还能恢复自己的记录。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section demo-section" id="demo" aria-labelledby="demo-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sticker-row">
+            <span class="sticker yellow">真实效果对比</span>
+            <span class="sticker mint">讲义 → 试题</span>
+          </div>
+          <h2 id="demo-title">看一次完整闭环</h2>
+          <p>以「高中生物 / 光合作用」为例，从讲义内容到生成的试题，再到错题和报告，效果位已预留真实结果替换空间。</p>
+        </div>
+
+        <div class="demo-tabs" role="tablist" aria-label="效果演示">
+          <button class="demo-tab" role="tab" aria-selected="true" aria-controls="panel-compare" id="tab-compare">讲义 → 试题</button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-points" id="tab-points">知识点拆解</button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-wrong" id="tab-wrong">错题再练</button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report">报告复盘</button>
+        </div>
+
+        <div class="demo-panel active" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare">
+          <div class="compare-grid" data-slot="lecture-vs-question">
+            <div class="compare-col notebook">
+              <div class="compare-label"><span>输入｜课堂讲义</span><span class="slot-chip">示例输入</span></div>
+              <div class="lecture-text">高中生物：光合作用分为<mark>光反应</mark>和<mark>暗反应</mark>。<mark>光反应</mark>发生在叶绿体类囊体薄膜上，需要光照，产物有氧气、ATP 和 NADPH。<mark>暗反应</mark>发生在叶绿体基质中，不直接需要光，利用二氧化碳、ATP 和 NADPH 合成糖类。影响光合作用强度的因素包括光照强度、二氧化碳浓度和温度。</div>
+            </div>
+            <div class="compare-col game-card">
+              <div class="compare-label"><span>输出｜生成的试题</span><span class="slot-chip">示例输出 · 可替换</span></div>
+              <div class="question-card" data-slot="generated-question">
+                <div class="question-meta"><b>单选题</b><span>知识点：光反应的发生场所</span></div>
+                <div class="question-title">光反应发生在叶绿体的哪个部位？</div>
+                <div class="option-list">
+                  <div class="option-item"><span class="option-key">A</span><span>叶绿体基质</span></div>
+                  <div class="option-item correct"><span class="option-key">B</span><span>类囊体薄膜</span></div>
+                  <div class="option-item"><span class="option-key">C</span><span>细胞质基质</span></div>
+                  <div class="option-item"><span class="option-key">D</span><span>线粒体内膜</span></div>
+                </div>
+              </div>
+              <p class="demo-footnote">此处为排版占位样例；上线时可替换为真实接口返回的题目、答案与解析。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-panel" role="tabpanel" id="panel-points" aria-labelledby="tab-points" hidden>
+          <div class="point-grid" data-slot="knowledge-points">
+            <div class="point-card accent"><h4>高中生物 · 7 个知识点</h4><p>自动归类，可编辑学科标签。</p></div>
+            <div class="point-card"><h4>光合作用的阶段划分</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card"><h4>光反应的发生场所</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card"><h4>光反应的条件与产物</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card"><h4>暗反应的发生场所</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card"><h4>暗反应的条件与原料</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card"><h4>暗反应的产物</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card"><h4>光合作用强度的影响因素</h4><p>来源：粘贴的学习内容</p></div>
+            <div class="point-card accent"><h4>可批量管理</h4><p>勾选、删除、重命名，按需要组织复习范围。</p></div>
+          </div>
+        </div>
+
+        <div class="demo-panel" role="tabpanel" id="panel-wrong" aria-labelledby="tab-wrong" hidden>
+          <div class="compare-grid" data-slot="wrong-book">
+            <div class="compare-col game-card">
+              <div class="compare-label"><span>答题结果</span><span class="slot-chip">示例</span></div>
+              <div class="question-card">
+                <div class="question-meta"><b>答错</b><span>知识点：暗反应的发生场所</span></div>
+                <div class="question-title">暗反应主要发生在叶绿体的哪个部位？</div>
+                <div class="option-list">
+                  <div class="option-item"><span class="option-key">A</span><span>类囊体薄膜</span></div>
+                  <div class="option-item"><span class="option-key">B</span><span>叶绿体基质</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="compare-col notebook">
+              <div class="compare-label"><span>错题本</span><span class="slot-chip">自动收录</span></div>
+              <div class="point-grid">
+                <div class="point-card accent"><h4>已自动收录</h4><p>答错即进入错题本，无需手动整理。</p></div>
+                <div class="point-card"><h4>错题来源</h4><p>高中生物 / 暗反应的发生场所</p></div>
+                <div class="point-card"><h4>下一次动作</h4><p>继续滚动复习，直到掌握。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-panel" role="tabpanel" id="panel-report" aria-labelledby="tab-report" hidden>
+          <div class="report-grid" data-slot="practice-report">
+            <div>
+              <div class="report-ring"><span>72%</span></div>
+              <p class="demo-footnote" style="text-align:center;">示例报告 · 正确率</p>
+            </div>
+            <div class="report-metrics">
+              <div class="metric-row"><span>整体掌握</span><div class="metric-bar"><i style="width:72%;"></i></div><span class="metric-value">72%</span></div>
+              <div class="metric-row"><span>光反应</span><div class="metric-bar"><i style="width:88%;"></i></div><span class="metric-value">88%</span></div>
+              <div class="metric-row"><span>暗反应</span><div class="metric-bar"><i style="width:54%;"></i></div><span class="metric-value">54%</span></div>
+              <div class="metric-row"><span>影响因素</span><div class="metric-bar"><i style="width:76%;"></i></div><span class="metric-value">76%</span></div>
+              <div class="point-card accent" style="margin-top:6px;"><h4>复习建议</h4><p>优先重练「暗反应的条件与原料」，并将相关错题加入下一轮复习。</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trust" aria-labelledby="trust-title">
+      <div class="container">
+        <div class="trust-grid">
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 8.2-7 9-4-.8-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <h3>无需注册</h3><p>打开即可使用，先体验再决定要不要继续。</p>
+          </div>
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <h3>常见格式</h3><p>支持 PPT、PDF、Word、TXT，也能直接粘贴。</p>
+          </div>
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            <h3>知识点可改</h3><p>自动拆解后可删除、批量管理、重命名标签。</p>
+          </div>
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 3h4v4"/></svg>
+            <h3>身份码恢复</h3><p>换设备或清缓存后，可用身份码找回记录。</p>
+          </div>
+        </div>
+
+        <div class="faq-wrap" id="faq">
+          <div class="reveal">
+            <div class="sticker-row"><span class="sticker sky">FAQ</span><span class="sticker yellow">先看再说</span></div>
+            <h2 id="trust-title">先试用，再决定要不要一直用</h2>
+            <p>关于入口、格式、数据恢复和知识点准确性的几个常见问题。</p>
+          </div>
+          <div class="faq-list reveal">
+            <details><summary>需要注册账号吗？</summary><p>不需要。打开即可使用，同一浏览器会自动沿用你的材料、错题和小结。</p></details>
+            <details><summary>支持哪些材料格式？</summary><p>支持 PPT、PDF、Word、TXT，也可以直接粘贴讲义、笔记或知识点文字。</p></details>
+            <details><summary>拆出来的知识点不准确怎么办？</summary><p>知识点支持单独删除、批量管理，学科标签也可以重命名，方便按自己的复习习惯调整。</p></details>
+            <details><summary>换电脑或清了缓存怎么办？</summary><p>在「我的身份」中复制身份码，换设备后粘贴恢复即可找回原来的材料、错题和报告。</p></details>
+            <details><summary>错题会一直保留吗？</summary><p>答错的题会自动进入错题本，可用于后续滚动复习，直到掌握。</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-section" aria-labelledby="final-title">
+      <div class="container">
+        <div class="final-card reveal">
+          <div>
+            <div class="sticker-row"><span class="sticker coral">START NOW</span><span class="sticker mint">下一关</span></div>
+            <h2 id="final-title">下一次复习，从一份讲义开始</h2>
+            <p>把今天课堂上的材料交给它，你只需要专注做对那一道题。别背了，直接测吧。</p>
+          </div>
+          <div class="final-side">
+            <a class="btn btn-candy" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">免费体验</a>
+            <span class="cta-hint">别背了，直接测吧</span>
+            <span class="microcopy">无需注册 · PPT / PDF / Word / TXT 均可导入</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-card">
+      <div class="footer-members" aria-label="小组成员：李之妍、索朗巴姆、范胤萱">
+        <span class="footer-label">小组成员：</span>
+        <span class="member-tag">李之妍</span><span class="member-sep">、</span>
+        <span class="member-tag">索朗巴姆</span><span class="member-sep">、</span>
+        <span class="member-tag">范胤萱</span>
+      </div>
+      <span class="creator-badge">⭐ 网页设计与制作：范胤萱 ⭐</span>
+      <div class="footer-bottom">
+        <span>知识点复习助手 · 把讲义变试题，把看过变会做</span>
+        <a href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">打开产品</a>
       </div>
     </div>
-  </section>
+  </footer>
 
-  <!-- CTA -->
-  <section>
-    <div class="wrap">
-      <div class="cta">
-        <h2>拿最近一节课的 PPT 试一次</h2>
-        <p>导入、出题、判题、错题归档，一条完整链路，几分钟就能跑完。</p>
-        <a class="btn btn-primary" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">打开知识点复习助手</a>
-      </div>
-    </div>
-  </section>
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.demo-tab'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.demo-panel'));
 
-</main>
+      function activateTab(tab) {
+        tabs.forEach(function (item) {
+          var selected = item === tab;
+          item.setAttribute('aria-selected', selected ? 'true' : 'false');
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach(function (panel) {
+          var active = panel.id === tab.getAttribute('aria-controls');
+          panel.classList.toggle('active', active);
+          panel.hidden = !active;
+        });
+      }
 
-<footer>
-  <div class="wrap">
-    <div>知识点复习助手 · 课程作业作品 · 李之妍 / 索朗巴姆 / 范胤萱</div>
-    <div class="foot-links">
-      <a href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">体验入口</a>
-      <a href="https://x33c3778ss.coze.site/wrong-book" target="_blank" rel="noopener">错题本</a>
-      <a href="https://x33c3778ss.coze.site/archive" target="_blank" rel="noopener">归档小结</a>
-      <a href="https://github.com/lilith1006/review-quiz-web" target="_blank" rel="noopener">GitHub 仓库</a>
-    </div>
-  </div>
-</footer>
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { activateTab(tab); });
+        tab.addEventListener('keydown', function (event) {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          var direction = event.key === 'ArrowRight' ? 1 : -1;
+          var next = tabs[(index + direction + tabs.length) % tabs.length];
+          activateTab(next);
+          next.focus();
+        });
+      });
 
-<div class="mobile-cta">
-  <a class="btn btn-primary" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">立即开始复习</a>
-</div>
-
-<script>
-  // 截图缺失时兜底：显示提示，不留破图图标
-  document.querySelectorAll('.window img').forEach(function (img) {
-    img.addEventListener('error', function () {
-      var box = document.createElement('div');
-      box.style.cssText = 'padding:48px 20px;text-align:center;font-size:13px;color:#94a8bd;background:#f6fafe;border:1px dashed #cfdeee;border-radius:12px';
-      box.textContent = '截图缺失：' + img.getAttribute('src');
-      img.replaceWith(box);
-    });
-  });
-</script>
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(function (node) { observer.observe(node); });
+      } else {
+        document.querySelectorAll('.reveal').forEach(function (node) { node.classList.add('in'); });
+      }
+    })();
+  </script>
 </body>
 </html>
